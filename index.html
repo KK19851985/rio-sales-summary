@@ -20,6 +20,7 @@
       --btn: #111;
       --btn-text: #fff;
       --muted: #444;
+      color-scheme: light;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,6 +31,7 @@
       background: var(--screen-bg);
       color: var(--ink);
       font-family: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+      color-scheme: light;
     }
 
     body {
@@ -200,9 +202,17 @@
       cursor: pointer;
     }
 
-    #printBtn {
+    #rawbtBtn {
       background: var(--btn);
       color: var(--btn-text);
+    }
+
+    #rawbtBtn:active { transform: scale(0.99); }
+
+    #printBtn {
+      background: transparent;
+      color: #f5f5f4;
+      border: 2px solid #a8a29e;
     }
 
     #printBtn:active { transform: scale(0.99); }
@@ -237,20 +247,34 @@
     }
 
     @media print {
+      :root { color-scheme: light only; }
+
+      * {
+        background: #fff !important;
+        background-color: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
       html, body {
         background: #fff !important;
+        background-color: #fff !important;
+        color: #000 !important;
         margin: 0 !important;
         padding: 0 !important;
         width: 80mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        color-scheme: light only;
       }
 
       .app {
         display: block;
         min-height: 0;
         padding: 0;
-        background: #fff;
+        background: #fff !important;
+        background-color: #fff !important;
       }
 
       .no-print { display: none !important; }
@@ -262,19 +286,24 @@
         padding: 4mm 0 6mm;
         border-radius: 0;
         box-shadow: none;
-        background: #fff;
-        color: #000;
+        background: #fff !important;
+        background-color: #fff !important;
+        color: #000 !important;
       }
 
       h1 {
         font-size: 15pt;
         margin: 0 0 5mm;
         letter-spacing: 0.01em;
+        color: #000 !important;
+        background: #fff !important;
       }
 
       label {
         font-size: 10pt;
         padding-bottom: 1px;
+        color: #000 !important;
+        background: transparent !important;
       }
 
       .row + .row { margin-top: 4.2mm; }
@@ -284,7 +313,8 @@
 
       .rule {
         margin: 2.5mm 0 5mm;
-        border-top-width: 1.6pt;
+        border-top: 1.6pt solid #000;
+        background: transparent !important;
       }
 
       input.underline,
@@ -302,8 +332,9 @@
         font-size: 11pt;
         font-weight: 700;
         line-height: 1.2;
-        color: #000;
-        background: transparent;
+        color: #000 !important;
+        background: #fff !important;
+        background-color: #fff !important;
       }
 
       .print-value {
@@ -408,16 +439,18 @@
     </form>
 
     <div class="actions no-print">
-      <button type="button" id="printBtn">Print</button>
+      <button type="button" id="rawbtBtn">Print (RawBT)</button>
+      <button type="button" id="printBtn">Print (browser)</button>
       <button type="button" id="clearBtn">Clear</button>
       <button type="button" id="installBtn" hidden>Add to Home Screen</button>
     </div>
     <p class="hint no-print" id="hint">
-      Entries for today are saved on this tablet. To install, open this page in Chrome and use the menu to Add to Home screen.
-      For 80mm printing, pick the 80mm paper size in the printer’s Android print service, or install the RawBT print service.
+      Entries for today are saved on this tablet. Tap <strong>Print (RawBT)</strong> to send a text receipt to the thermal printer.
+      If Android asks, open with RawBT. Use Print (browser) only as a fallback.
     </p>
   </div>
 
+  <script src="./receipt-escpos.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = "rio-sales-summary-v1";
@@ -609,6 +642,55 @@
         });
       });
 
+      function fieldPrintValue(id) {
+        return isFilled(els[id]) ? formatMoney(parseMoney(els[id].value)) : "";
+      }
+
+      function sendToRawBT(bytes) {
+        var receipt = window.RioReceipt;
+        if (!receipt) {
+          alert("Print helper failed to load. Close the app and open it again, then retry.");
+          return;
+        }
+        var b64 = receipt.bytesToBase64(bytes);
+        // Documented RawBT web integration (rawbt.ru): rawbt:base64,<data>
+        // Chrome on Android prefers the intent: URI and can open Play Store if RawBT is missing.
+        var rawbtUrl = "rawbt:base64," + b64;
+        var intentUrl = "intent:base64," + b64 + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+        var isAndroid = /Android/i.test(navigator.userAgent || "");
+        if (!isAndroid) {
+          alert("Print (RawBT) works from this app on the Android tablet. On this device, use Print (browser).");
+          return;
+        }
+        // Chrome on Android: intent: URI (opens RawBT, or Play Store if missing).
+        // Other Android browsers: documented rawbt:base64, scheme.
+        var url = /Chrome/i.test(navigator.userAgent || "") ? intentUrl : rawbtUrl;
+        window.location.href = url;
+      }
+
+      document.getElementById("rawbtBtn").addEventListener("click", function () {
+        updatePrintDate();
+        syncPrintValues();
+        saveCurrent();
+        var receipt = window.RioReceipt;
+        if (!receipt) {
+          alert("Print helper failed to load. Close the app and open it again, then retry.");
+          return;
+        }
+        var bytes = receipt.buildSalesSummaryEscPos({
+          date: formatDisplayDate(els.date.value || todayISO()),
+          grabTotal: fieldPrintValue("grabTotal"),
+          commission: fieldPrintValue("commission"),
+          marketing: fieldPrintValue("marketing"),
+          grabNet: fieldPrintValue("grabNet"),
+          qr: fieldPrintValue("qr"),
+          cash: fieldPrintValue("cash"),
+          expenses: fieldPrintValue("expenses"),
+          grandTotal: fieldPrintValue("grandTotal")
+        });
+        sendToRawBT(bytes);
+      });
+
       document.getElementById("printBtn").addEventListener("click", function () {
         updatePrintDate();
         syncPrintValues();
@@ -652,6 +734,12 @@
       }
 
       if ("serviceWorker" in navigator) {
+        var refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("./sw.js").catch(function () {});
         });

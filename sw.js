@@ -1,9 +1,10 @@
 /* Rio Daily Sales Summary — app-shell cache for offline use */
-const CACHE = "rio-sales-summary-v1";
+const CACHE = "rio-sales-summary-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./receipt-escpos.js",
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png"
