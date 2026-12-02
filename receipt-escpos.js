@@ -39,45 +39,65 @@
     return row;
   }
 
+  // Print modes via ESC ! n (most widely supported size/bold command)
+  var MODE_NORMAL = 0x00;
+  var MODE_ROW = 0x18;    // bold + double height (same 48-char width, taller text)
+  var MODE_TITLE = 0x38;  // bold + double height + double width (24 chars)
+
+  function mode(out, n) { pushBytes(out, [ESC, 0x21, n]); }
+  function feed(out, n) { pushBytes(out, [ESC, 0x64, n]); } // ESC d n
+
   function buildSalesSummaryEscPos(data) {
     var out = [];
     data = data || {};
 
-    // ESC @ — initialize
-    pushBytes(out, [ESC, 0x40]);
+    pushBytes(out, [ESC, 0x40]);        // ESC @ initialize
+    pushBytes(out, [ESC, 0x33, 0x50]);  // ESC 3 80  wider line spacing
 
-    // Center, bold, double width + double height title
-    pushBytes(out, [ESC, 0x61, 0x01]); // ESC a 1  center
-    pushBytes(out, [ESC, 0x45, 0x01]); // ESC E 1  bold on
-    pushBytes(out, [GS, 0x21, 0x11]);  // GS ! 0x11  2x width, 2x height
-    pushLine(out, "DAILY SALES SUMMARY");
-    pushBytes(out, [GS, 0x21, 0x00]);  // GS ! 0   normal size
-    pushBytes(out, [ESC, 0x45, 0x00]); // ESC E 0  bold off
-    pushLine(out, "");
+    // Centered big title
+    pushBytes(out, [ESC, 0x61, 0x01]);  // ESC a 1 center
+    mode(out, MODE_TITLE);
+    pushText(out, "DAILY SALES"); out.push(0x0a);
+    pushText(out, "SUMMARY"); out.push(0x0a);
+    mode(out, MODE_NORMAL);
+    feed(out, 1);
 
-    // Left-aligned rows
-    pushBytes(out, [ESC, 0x61, 0x00]); // ESC a 0  left
+    pushBytes(out, [ESC, 0x61, 0x00]);  // ESC a 0 left
+    mode(out, MODE_ROW);
     pushLine(out, formatRow("DATE", data.date));
-    pushLine(out, "");
-    pushLine(out, formatRow("GRAB TOTAL SALES", data.grabTotal));
-    pushLine(out, formatRow("COMMISSION", data.commission));
-    pushLine(out, formatRow("MARKETING", data.marketing));
-    pushLine(out, formatRow("GRAB NET TOTAL", data.grabNet));
-    pushLine(out, formatRow("QR", data.qr));
-    pushLine(out, formatRow("CASH SALES", data.cash));
-    pushLine(out, formatRow("EXPENSES", data.expenses));
+    mode(out, MODE_NORMAL);
+    pushLine(out, new Array(WIDTH + 1).join("="));
+    feed(out, 1);
+
+    var rows = [
+      ["GRAB TOTAL SALES", data.grabTotal],
+      ["COMMISSION", data.commission],
+      ["MARKETING", data.marketing],
+      ["GRAB NET TOTAL", data.grabNet],
+      ["QR", data.qr],
+      ["CASH SALES", data.cash],
+      ["EXPENSES", data.expenses]
+    ];
+    for (var r = 0; r < rows.length; r++) {
+      mode(out, MODE_ROW);
+      pushLine(out, formatRow(rows[r][0], rows[r][1]));
+      mode(out, MODE_NORMAL);
+      feed(out, 1);
+    }
+
     pushLine(out, new Array(WIDTH + 1).join("-"));
+    feed(out, 1);
+    mode(out, MODE_TITLE);
+    // GRAND TOTAL in double width: 24 chars per line
+    var gt = data.grandTotal == null ? "" : String(data.grandTotal).trim();
+    pushLine(out, "GRAND TOTAL");
+    pushBytes(out, [ESC, 0x61, 0x02]);  // right align value
+    pushLine(out, gt || "____________");
+    pushBytes(out, [ESC, 0x61, 0x00]);
+    mode(out, MODE_NORMAL);
 
-    // GRAND TOTAL bold
-    pushBytes(out, [ESC, 0x45, 0x01]);
-    pushLine(out, formatRow("GRAND TOTAL", data.grandTotal));
-    pushBytes(out, [ESC, 0x45, 0x00]);
-    pushLine(out, "");
-
-    // Feed 4 lines, then partial cut (GS V 1)
-    pushBytes(out, [ESC, 0x64, 0x04]); // ESC d 4
-    pushBytes(out, [GS, 0x56, 0x01]);  // GS V 1  partial cut
-
+    feed(out, 5);
+    pushBytes(out, [GS, 0x56, 0x01]);   // GS V 1 partial cut
     return new Uint8Array(out);
   }
 
@@ -102,6 +122,7 @@
       if (b === ESC && i + 1 < arr.length) {
         var cmd = arr[i + 1];
         if (cmd === 0x40) { i += 2; continue; }                 // ESC @
+        if ((cmd === 0x21 || cmd === 0x33) && i + 2 < arr.length) { i += 3; continue; } // ESC ! n, ESC 3 n
         if (cmd === 0x61 && i + 2 < arr.length) { i += 3; continue; } // ESC a n
         if (cmd === 0x45 && i + 2 < arr.length) { i += 3; continue; } // ESC E n
         if (cmd === 0x64 && i + 2 < arr.length) { i += 3; continue; } // ESC d n
