@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Daily sales summary for Rio. Fill in the figures and print an 80mm thermal slip.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Sales Summary">
+  <title>Daily Sales Summary — Rio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --ink: #000;
+      --paper: #fff;
+      --screen-bg: #1c1917;
+      --btn: #111;
+      --btn-text: #fff;
+      --muted: #444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--screen-bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      min-height: 100vh;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 28px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 28px 22px 32px;
+      border-radius: 4px;
+    }
+
+    h1 {
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .row + .row { margin-top: 22px; }
+
+    .gap-sm { margin-top: 18px; }
+    .gap-md { margin-top: 28px; }
+    .gap-lg { margin-top: 34px; }
+
+    label {
+      flex: 0 1 auto;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      padding-bottom: 8px;
+      white-space: nowrap;
+    }
+
+    .field {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    input.underline,
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 8px 0 6px;
+      border: none;
+      border-radius: 0;
+      border-bottom: 2px solid var(--ink);
+      background: transparent;
+      box-shadow: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      min-height: 52px;
+    }
+
+    input.underline {
+      text-align: right;
+      input-mode: decimal;
+    }
+
+    .date-field {
+      position: relative;
+    }
+
+    .date-display {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 0 6px;
+      border-bottom: 2px solid var(--ink);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="date"] {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 20px;
+      border: none;
+    }
+
+    input.underline:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-bottom-color: var(--ink);
+      background: #f6f6f6;
+    }
+
+    input.double,
+    .print-value.double {
+      border-bottom: 4px double var(--ink);
+      box-shadow: none;
+      padding-bottom: 6px;
+      margin-bottom: 2px;
+    }
+
+    .print-value {
+      display: none;
+    }
+
+    .rule {
+      border: none;
+      border-top: 3px solid var(--ink);
+      margin: 14px 0 28px;
+    }
+
+    .actions {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    #printBtn {
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+
+    #printBtn:active { transform: scale(0.99); }
+
+    #clearBtn {
+      background: transparent;
+      color: #f5f5f4;
+      border: 2px solid #a8a29e;
+    }
+
+    #installBtn {
+      background: #f5f5f4;
+      color: #111;
+    }
+
+    .hint {
+      max-width: 420px;
+      margin: 14px 0 0;
+      color: #a8a29e;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .print-date {
+      display: none;
+    }
+
+    @page {
+      size: 80mm auto;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 80mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app {
+        display: block;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      .no-print { display: none !important; }
+
+      .sheet {
+        width: 72mm;
+        max-width: 72mm;
+        margin: 0 auto;
+        padding: 4mm 0 6mm;
+        border-radius: 0;
+        box-shadow: none;
+        background: #fff;
+        color: #000;
+      }
+
+      h1 {
+        font-size: 15pt;
+        margin: 0 0 5mm;
+        letter-spacing: 0.01em;
+      }
+
+      label {
+        font-size: 10pt;
+        padding-bottom: 1px;
+      }
+
+      .row + .row { margin-top: 4.2mm; }
+      .gap-sm { margin-top: 4mm; }
+      .gap-md { margin-top: 6mm; }
+      .gap-lg { margin-top: 7mm; }
+
+      .rule {
+        margin: 2.5mm 0 5mm;
+        border-top-width: 1.6pt;
+      }
+
+      input.underline,
+      input[type="date"] {
+        display: none !important;
+      }
+
+      .date-display,
+      .print-value {
+        display: block;
+        width: 100%;
+        min-height: 16pt;
+        padding: 0 0 1px;
+        border-bottom: 1pt solid #000;
+        font-size: 11pt;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #000;
+        background: transparent;
+      }
+
+      .print-value {
+        text-align: right;
+      }
+
+      .date-display {
+        text-align: left;
+        min-height: 16pt;
+        padding: 0 0 1px;
+        border-bottom-width: 1pt;
+      }
+
+      .print-value.double,
+      input.double {
+        border-bottom: 2.4pt double #000;
+        box-shadow: none;
+        padding-bottom: 1pt;
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <form class="sheet" id="sheet" autocomplete="off" onsubmit="return false;">
+      <h1>Daily Sales Summary</h1>
+
+      <div class="row">
+        <label for="date">Date :</label>
+        <div class="field date-field">
+          <div class="date-display" id="dateDisplay"></div>
+          <input id="date" name="date" type="date" required aria-label="Date">
+        </div>
+      </div>
+
+      <hr class="rule">
+
+      <div class="row">
+        <label for="grabTotal">Grab Total Sales :</label>
+        <div class="field">
+          <input class="underline" id="grabTotal" name="grabTotal" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="grabTotal"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="commission">Commission :</label>
+        <div class="field">
+          <input class="underline" id="commission" name="commission" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="commission"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="marketing">Marketing :</label>
+        <div class="field">
+          <input class="underline" id="marketing" name="marketing" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="marketing"></div>
+        </div>
+      </div>
+
+      <div class="row gap-md">
+        <label for="grabNet">Grab Net Total :</label>
+        <div class="field">
+          <input class="underline" id="grabNet" name="grabNet" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="grabNet"></div>
+        </div>
+      </div>
+
+      <div class="row gap-md">
+        <label for="qr">QR :</label>
+        <div class="field">
+          <input class="underline" id="qr" name="qr" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="qr"></div>
+        </div>
+      </div>
+
+      <div class="row gap-md">
+        <label for="cash">Cash Sales :</label>
+        <div class="field">
+          <input class="underline" id="cash" name="cash" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="cash"></div>
+        </div>
+      </div>
+
+      <div class="row gap-md">
+        <label for="expenses">Expenses :</label>
+        <div class="field">
+          <input class="underline" id="expenses" name="expenses" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expenses"></div>
+        </div>
+      </div>
+
+      <div class="row gap-lg">
+        <label for="grandTotal">Grand Total :</label>
+        <div class="field">
+          <input class="underline double" id="grandTotal" name="grandTotal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
+          <div class="print-value double" data-for="grandTotal"></div>
+        </div>
+      </div>
+    </form>
+
+    <div class="actions no-print">
+      <button type="button" id="printBtn">Print</button>
+      <button type="button" id="clearBtn">Clear</button>
+      <button type="button" id="installBtn" hidden>Add to Home Screen</button>
+    </div>
+    <p class="hint no-print" id="hint">
+      Entries for today are saved on this tablet. To install, open this page in Chrome and use the menu to Add to Home screen.
+      For 80mm printing, pick the 80mm paper size in the printer’s Android print service, or install the RawBT print service.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "rio-sales-summary-v1";
+      const FIELDS = ["grabTotal", "commission", "marketing", "grabNet", "qr", "cash", "expenses", "grandTotal"];
+      const els = {};
+      ["date", ...FIELDS].forEach((id) => { els[id] = document.getElementById(id); });
+
+      let grabNetManual = false;
+      let grandTotalManual = false;
+      let currentDate = null;
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return "";
+        const parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        return parts[2] + "/" + parts[1] + "/" + parts[0];
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { days: {} };
+          const data = JSON.parse(raw);
+          return data && typeof data === "object" && data.days ? data : { days: {} };
+        } catch (e) {
+          return { days: {} };
+        }
+      }
+
+      function saveStore(store) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+
+      function parseMoney(value) {
+        const n = parseFloat(String(value).replace(/,/g, "").trim());
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function isFilled(el) {
+        return el && String(el.value).trim() !== "";
+      }
+
+      function formatMoney(n) {
+        const rounded = Math.round((n + Number.EPSILON) * 100) / 100;
+        return rounded.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function sanitizeInput(value) {
+        let s = String(value).replace(/[^\d.,\-]/g, "");
+        const neg = s.indexOf("-") === 0;
+        s = s.replace(/-/g, "");
+        s = s.replace(/,/g, "");
+        const firstDot = s.indexOf(".");
+        if (firstDot !== -1) {
+          s = s.slice(0, firstDot + 1) + s.slice(firstDot + 1).replace(/\./g, "");
+        }
+        return (neg ? "-" : "") + s;
+      }
+
+      function updatePrintDate() {
+        const text = formatDisplayDate(els.date.value);
+        const display = document.getElementById("dateDisplay");
+        if (display) display.textContent = text;
+      }
+
+      function syncPrintValues() {
+        document.querySelectorAll(".print-value").forEach((node) => {
+          const el = els[node.dataset.for];
+          node.textContent = isFilled(el) ? formatMoney(parseMoney(el.value)) : "";
+        });
+      }
+
+      function recalc() {
+        const anyNetSource = isFilled(els.grabTotal) || isFilled(els.commission) || isFilled(els.marketing);
+        if (!grabNetManual) {
+          if (anyNetSource) {
+            const net = parseMoney(els.grabTotal.value) - parseMoney(els.commission.value) - parseMoney(els.marketing.value);
+            els.grabNet.value = formatMoney(net);
+          } else {
+            els.grabNet.value = "";
+          }
+        }
+
+        const anyGrandSource = anyNetSource || isFilled(els.grabNet) || isFilled(els.qr) || isFilled(els.cash) || isFilled(els.expenses);
+        if (!grandTotalManual) {
+          if (anyGrandSource) {
+            const grand = parseMoney(els.grabNet.value) + parseMoney(els.qr.value) + parseMoney(els.cash.value) - parseMoney(els.expenses.value);
+            els.grandTotal.value = formatMoney(grand);
+          } else {
+            els.grandTotal.value = "";
+          }
+        }
+      }
+
+      function collect() {
+        const row = { date: els.date.value };
+        FIELDS.forEach((id) => { row[id] = els[id].value; });
+        row.grabNetManual = grabNetManual;
+        row.grandTotalManual = grandTotalManual;
+        return row;
+      }
+
+      function applyRow(row) {
+        FIELDS.forEach((id) => { els[id].value = row && row[id] != null ? row[id] : ""; });
+        grabNetManual = !!(row && row.grabNetManual);
+        grandTotalManual = !!(row && row.grandTotalManual);
+        recalc();
+        updatePrintDate();
+        syncPrintValues();
+      }
+
+      function saveCurrent() {
+        const date = els.date.value || todayISO();
+        const store = loadStore();
+        store.days[date] = collect();
+        saveStore(store);
+      }
+
+      function loadDate(date) {
+        currentDate = date;
+        els.date.value = date;
+        const store = loadStore();
+        applyRow(store.days[date] || null);
+      }
+
+      function clearCurrent() {
+        const date = els.date.value || todayISO();
+        const store = loadStore();
+        delete store.days[date];
+        saveStore(store);
+        grabNetManual = false;
+        grandTotalManual = false;
+        FIELDS.forEach((id) => { els[id].value = ""; });
+        updatePrintDate();
+      }
+
+      els.date.addEventListener("change", function () {
+        const next = els.date.value || todayISO();
+        if (currentDate && currentDate !== next) {
+          // Keep the previous day's last saved values; just switch day.
+        }
+        loadDate(next);
+      });
+
+      ["grabTotal", "commission", "marketing"].forEach((id) => {
+        els[id].addEventListener("input", function () {
+          this.value = sanitizeInput(this.value);
+          grabNetManual = false;
+          grandTotalManual = false;
+          recalc();
+          saveCurrent();
+        });
+      });
+
+      ["qr", "cash", "expenses"].forEach((id) => {
+        els[id].addEventListener("input", function () {
+          this.value = sanitizeInput(this.value);
+          grandTotalManual = false;
+          recalc();
+          saveCurrent();
+        });
+      });
+
+      els.grabNet.addEventListener("input", function () {
+        this.value = sanitizeInput(this.value);
+        grabNetManual = true;
+        grandTotalManual = false;
+        recalc();
+        saveCurrent();
+      });
+
+      els.grandTotal.addEventListener("input", function () {
+        this.value = sanitizeInput(this.value);
+        grandTotalManual = true;
+        saveCurrent();
+      });
+
+      FIELDS.forEach((id) => {
+        els[id].addEventListener("blur", function () {
+          if (isFilled(this)) this.value = formatMoney(parseMoney(this.value));
+        });
+      });
+
+      document.getElementById("printBtn").addEventListener("click", function () {
+        updatePrintDate();
+        syncPrintValues();
+        window.print();
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        if (confirm("Clear all figures for " + formatDisplayDate(els.date.value || todayISO()) + "?")) {
+          clearCurrent();
+        }
+      });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("demo") === "1") {
+        els.date.value = params.get("date") || todayISO();
+        currentDate = els.date.value;
+        els.grabTotal.value = "12500";
+        els.commission.value = "1250";
+        els.marketing.value = "200";
+        els.qr.value = "3200";
+        els.cash.value = "4800";
+        els.expenses.value = "650";
+        grabNetManual = false;
+        grandTotalManual = false;
+        recalc();
+        FIELDS.forEach((id) => {
+          if (isFilled(els[id])) els[id].value = formatMoney(parseMoney(els[id].value));
+        });
+        updatePrintDate();
+        syncPrintValues();
+      } else {
+        loadDate(todayISO());
+        syncPrintValues();
+      }
+
+      if (params.get("print") === "1") {
+        document.querySelectorAll(".no-print").forEach((el) => { el.style.display = "none"; });
+        document.body.style.background = "#fff";
+        document.querySelector(".app").style.padding = "0";
+        updatePrintDate();
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () {
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      });
+      window.addEventListener("appinstalled", function () {
+        installBtn.hidden = true;
+        deferredPrompt = null;
+      });
+    })();
+  </script>
+</body>
+</html>
