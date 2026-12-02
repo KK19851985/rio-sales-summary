@@ -3,8 +3,8 @@
  * Works in the browser and in Node.
  */
 (function (root) {
-  var WIDTH = 48;
-  var BLANK = "______________";
+  var WIDTH = 40; // Font A 12 dots + 2 dots letter spacing = 14 dots, 576/14 = 41
+  var BLANK = "______________________";
   var ESC = 0x1b;
   var GS = 0x1d;
 
@@ -53,6 +53,7 @@
 
     pushBytes(out, [ESC, 0x40]);        // ESC @ initialize
     pushBytes(out, [ESC, 0x33, 0x50]);  // ESC 3 80  wider line spacing
+    pushBytes(out, [ESC, 0x20, 0x02]);  // ESC SP 2  extra space between letters
 
     // Centered big title
     pushBytes(out, [ESC, 0x61, 0x01]);  // ESC a 1 center
@@ -92,7 +93,7 @@
     var gt = data.grandTotal == null ? "" : String(data.grandTotal).trim();
     pushLine(out, "GRAND TOTAL");
     pushBytes(out, [ESC, 0x61, 0x02]);  // right align value
-    pushLine(out, gt || "____________");
+    pushLine(out, gt || "____________________");
     pushBytes(out, [ESC, 0x61, 0x00]);
     mode(out, MODE_NORMAL);
 
@@ -122,7 +123,7 @@
       if (b === ESC && i + 1 < arr.length) {
         var cmd = arr[i + 1];
         if (cmd === 0x40) { i += 2; continue; }                 // ESC @
-        if ((cmd === 0x21 || cmd === 0x33) && i + 2 < arr.length) { i += 3; continue; } // ESC ! n, ESC 3 n
+        if ((cmd === 0x21 || cmd === 0x33 || cmd === 0x20) && i + 2 < arr.length) { i += 3; continue; } // ESC ! n, ESC 3 n
         if (cmd === 0x61 && i + 2 < arr.length) { i += 3; continue; } // ESC a n
         if (cmd === 0x45 && i + 2 < arr.length) { i += 3; continue; } // ESC E n
         if (cmd === 0x64 && i + 2 < arr.length) { i += 3; continue; } // ESC d n
