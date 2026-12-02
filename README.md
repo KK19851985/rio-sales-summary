@@ -19,7 +19,7 @@ After an app update, close Sales Summary completely and open it again so the new
 ## Totals
 
 - Grab Net Total = Grab Total Sales − Commission − Marketing
-- Grand Total = Grab Net Total + QR + Cash Sales − Expenses
+- Grand Total = Grab Net Total + QR + Cash Sales − (Expense 1 + Expense 2 + Expense 3 + Expense 4 + Expense 5)
 
 ## Print layout
 
@@ -51,7 +51,7 @@ To publish from the packaged zip (`rio-sales-summary-pwa.zip`):
 - `app/index.html` — form, print CSS, calculations, localStorage, RawBT print button
 - `app/receipt-escpos.js` — 80 mm ESC/POS receipt builder (also used for Node checks)
 - `app/manifest.json` — standalone PWA, short name "Sales Summary"
-- `app/sw.js` — offline app-shell cache (`rio-sales-summary-v2`)
+- `app/sw.js` — offline app-shell cache (`rio-sales-summary-v6`)
 - `app/icon-192.png`, `app/icon-512.png`, `app/apple-touch-icon.png`
 - `app/form.png` — on-screen form preview
 - `app/print_preview.png` — 80 mm print preview

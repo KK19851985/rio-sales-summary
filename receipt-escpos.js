@@ -77,7 +77,11 @@
       ["GRAB NET TOTAL", data.grabNet],
       ["QR", data.qr],
       ["CASH SALES", data.cash],
-      ["EXPENSES", data.expenses]
+      ["EXPENSE 1", data.expense1],
+      ["EXPENSE 2", data.expense2],
+      ["EXPENSE 3", data.expense3],
+      ["EXPENSE 4", data.expense4],
+      ["EXPENSE 5", data.expense5]
     ];
     for (var r = 0; r < rows.length; r++) {
       mode(out, MODE_ROW);

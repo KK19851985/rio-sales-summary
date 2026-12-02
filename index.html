@@ -422,10 +422,42 @@
       </div>
 
       <div class="row gap-md">
-        <label for="expenses">Expenses :</label>
+        <label for="expense1">Expense 1 :</label>
         <div class="field">
-          <input class="underline" id="expenses" name="expenses" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
-          <div class="print-value" data-for="expenses"></div>
+          <input class="underline" id="expense1" name="expense1" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expense1"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="expense2">Expense 2 :</label>
+        <div class="field">
+          <input class="underline" id="expense2" name="expense2" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expense2"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="expense3">Expense 3 :</label>
+        <div class="field">
+          <input class="underline" id="expense3" name="expense3" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expense3"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="expense4">Expense 4 :</label>
+        <div class="field">
+          <input class="underline" id="expense4" name="expense4" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expense4"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="expense5">Expense 5 :</label>
+        <div class="field">
+          <input class="underline" id="expense5" name="expense5" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          <div class="print-value" data-for="expense5"></div>
         </div>
       </div>
 
@@ -450,11 +482,12 @@
     </p>
   </div>
 
-  <script src="./receipt-escpos.js?v=5"></script>
+  <script src="./receipt-escpos.js?v=6"></script>
   <script>
     (function () {
       const STORAGE_KEY = "rio-sales-summary-v1";
-      const FIELDS = ["grabTotal", "commission", "marketing", "grabNet", "qr", "cash", "expenses", "grandTotal"];
+      const FIELDS = ["grabTotal", "commission", "marketing", "grabNet", "qr", "cash", "expense1", "expense2", "expense3", "expense4", "expense5", "grandTotal"];
+      const EXPENSE_FIELDS = ["expense1", "expense2", "expense3", "expense4", "expense5"];
       const els = {};
       ["date", ...FIELDS].forEach((id) => { els[id] = document.getElementById(id); });
 
@@ -477,12 +510,31 @@
         return parts[2] + "/" + parts[1] + "/" + parts[0];
       }
 
+      function migrateDay(row) {
+        if (!row || typeof row !== "object") return row;
+        const expense1Empty = row.expense1 == null || String(row.expense1).trim() === "";
+        if (expense1Empty && row.expenses != null && String(row.expenses).trim() !== "") {
+          row.expense1 = row.expenses;
+        }
+        return row;
+      }
+
       function loadStore() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return { days: {} };
           const data = JSON.parse(raw);
-          return data && typeof data === "object" && data.days ? data : { days: {} };
+          if (!data || typeof data !== "object" || !data.days) return { days: {} };
+          let migrated = false;
+          Object.keys(data.days).forEach((date) => {
+            const before = data.days[date] && data.days[date].expense1;
+            migrateDay(data.days[date]);
+            if (data.days[date] && data.days[date].expense1 !== before) migrated = true;
+          });
+          if (migrated) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+          }
+          return data;
         } catch (e) {
           return { days: {} };
         }
@@ -542,10 +594,12 @@
           }
         }
 
-        const anyGrandSource = anyNetSource || isFilled(els.grabNet) || isFilled(els.qr) || isFilled(els.cash) || isFilled(els.expenses);
+        const anyExpense = EXPENSE_FIELDS.some((id) => isFilled(els[id]));
+        const expensesTotal = EXPENSE_FIELDS.reduce((sum, id) => sum + parseMoney(els[id].value), 0);
+        const anyGrandSource = anyNetSource || isFilled(els.grabNet) || isFilled(els.qr) || isFilled(els.cash) || anyExpense;
         if (!grandTotalManual) {
           if (anyGrandSource) {
-            const grand = parseMoney(els.grabNet.value) + parseMoney(els.qr.value) + parseMoney(els.cash.value) - parseMoney(els.expenses.value);
+            const grand = parseMoney(els.grabNet.value) + parseMoney(els.qr.value) + parseMoney(els.cash.value) - expensesTotal;
             els.grandTotal.value = formatMoney(grand);
           } else {
             els.grandTotal.value = "";
@@ -562,6 +616,7 @@
       }
 
       function applyRow(row) {
+        row = migrateDay(row ? Object.assign({}, row) : row);
         FIELDS.forEach((id) => { els[id].value = row && row[id] != null ? row[id] : ""; });
         grabNetManual = !!(row && row.grabNetManual);
         grandTotalManual = !!(row && row.grandTotalManual);
@@ -613,7 +668,7 @@
         });
       });
 
-      ["qr", "cash", "expenses"].forEach((id) => {
+      ["qr", "cash", "expense1", "expense2", "expense3", "expense4", "expense5"].forEach((id) => {
         els[id].addEventListener("input", function () {
           this.value = sanitizeInput(this.value);
           grandTotalManual = false;
@@ -685,7 +740,11 @@
           grabNet: fieldPrintValue("grabNet"),
           qr: fieldPrintValue("qr"),
           cash: fieldPrintValue("cash"),
-          expenses: fieldPrintValue("expenses"),
+          expense1: fieldPrintValue("expense1"),
+          expense2: fieldPrintValue("expense2"),
+          expense3: fieldPrintValue("expense3"),
+          expense4: fieldPrintValue("expense4"),
+          expense5: fieldPrintValue("expense5"),
           grandTotal: fieldPrintValue("grandTotal")
         });
         sendToRawBT(bytes);
@@ -712,7 +771,7 @@
         els.marketing.value = "200";
         els.qr.value = "3200";
         els.cash.value = "4800";
-        els.expenses.value = "650";
+        els.expense1.value = "650";
         grabNetManual = false;
         grandTotalManual = false;
         recalc();
