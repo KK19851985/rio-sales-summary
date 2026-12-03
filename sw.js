@@ -1,5 +1,5 @@
 /* Rio Daily Sales Summary — app-shell cache for offline use */
-const CACHE = "rio-sales-summary-v6";
+const CACHE = "rio-sales-summary-v7";
 const ASSETS = [
   "./",
   "./index.html",

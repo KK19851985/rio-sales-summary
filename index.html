@@ -81,6 +81,51 @@
     .gap-md { margin-top: 28px; }
     .gap-lg { margin-top: 34px; }
 
+    /* Regular rows are medium weight so Grab Net / QR / Cash Sales read as bold. */
+    .row:not(.emphasis):not(.grand) label,
+    .row:not(.emphasis):not(.grand) input.underline,
+    .row:not(.emphasis):not(.grand) .print-value,
+    .row:not(.emphasis):not(.grand) .date-display {
+      font-weight: 500;
+    }
+
+    .row.emphasis label,
+    .row.emphasis input.underline,
+    .row.emphasis .print-value,
+    .row.grand label,
+    .row.grand input.underline,
+    .row.grand .print-value {
+      font-weight: 800;
+    }
+
+    .field.signed {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .field.signed .minus {
+      display: none;
+      flex: 0 0 auto;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 8px 0 6px;
+      border-bottom: 2px solid transparent;
+      min-height: 52px;
+      box-sizing: border-box;
+    }
+
+    .field.signed.is-filled .minus {
+      display: block;
+    }
+
+    .field.signed input.underline {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+
     label {
       flex: 0 1 auto;
       font-weight: 700;
@@ -355,6 +400,23 @@
         padding-bottom: 1pt;
         margin-bottom: 0;
       }
+
+      .field.signed .minus {
+        display: none !important;
+      }
+
+      .row:not(.emphasis):not(.grand) label,
+      .row:not(.emphasis):not(.grand) .print-value,
+      .row:not(.emphasis):not(.grand) .date-display {
+        font-weight: 500;
+      }
+
+      .row.emphasis label,
+      .row.emphasis .print-value,
+      .row.grand label,
+      .row.grand .print-value {
+        font-weight: 800;
+      }
     }
   </style>
 </head>
@@ -383,7 +445,8 @@
 
       <div class="row">
         <label for="commission">Commission :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="commission" name="commission" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="commission"></div>
         </div>
@@ -391,13 +454,14 @@
 
       <div class="row">
         <label for="marketing">Marketing :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="marketing" name="marketing" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="marketing"></div>
         </div>
       </div>
 
-      <div class="row gap-md">
+      <div class="row gap-md emphasis">
         <label for="grabNet">Grab Net Total :</label>
         <div class="field">
           <input class="underline" id="grabNet" name="grabNet" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
@@ -405,7 +469,7 @@
         </div>
       </div>
 
-      <div class="row gap-md">
+      <div class="row gap-md emphasis">
         <label for="qr">QR :</label>
         <div class="field">
           <input class="underline" id="qr" name="qr" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
@@ -413,7 +477,7 @@
         </div>
       </div>
 
-      <div class="row gap-md">
+      <div class="row gap-md emphasis">
         <label for="cash">Cash Sales :</label>
         <div class="field">
           <input class="underline" id="cash" name="cash" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
@@ -423,7 +487,8 @@
 
       <div class="row gap-md">
         <label for="expense1">Expense 1 :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="expense1" name="expense1" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense1"></div>
         </div>
@@ -431,7 +496,8 @@
 
       <div class="row">
         <label for="expense2">Expense 2 :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="expense2" name="expense2" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense2"></div>
         </div>
@@ -439,7 +505,8 @@
 
       <div class="row">
         <label for="expense3">Expense 3 :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="expense3" name="expense3" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense3"></div>
         </div>
@@ -447,7 +514,8 @@
 
       <div class="row">
         <label for="expense4">Expense 4 :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="expense4" name="expense4" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense4"></div>
         </div>
@@ -455,13 +523,14 @@
 
       <div class="row">
         <label for="expense5">Expense 5 :</label>
-        <div class="field">
+        <div class="field signed">
+          <span class="minus" aria-hidden="true">-</span>
           <input class="underline" id="expense5" name="expense5" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense5"></div>
         </div>
       </div>
 
-      <div class="row gap-lg">
+      <div class="row gap-lg grand">
         <label for="grandTotal">Grand Total :</label>
         <div class="field">
           <input class="underline double" id="grandTotal" name="grandTotal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
@@ -482,12 +551,13 @@
     </p>
   </div>
 
-  <script src="./receipt-escpos.js?v=6"></script>
+  <script src="./receipt-escpos.js?v=7"></script>
   <script>
     (function () {
       const STORAGE_KEY = "rio-sales-summary-v1";
       const FIELDS = ["grabTotal", "commission", "marketing", "grabNet", "qr", "cash", "expense1", "expense2", "expense3", "expense4", "expense5", "grandTotal"];
       const EXPENSE_FIELDS = ["expense1", "expense2", "expense3", "expense4", "expense5"];
+      const SUBTRACTED_FIELDS = ["commission", "marketing", "expense1", "expense2", "expense3", "expense4", "expense5"];
       const els = {};
       ["date", ...FIELDS].forEach((id) => { els[id] = document.getElementById(id); });
 
@@ -549,6 +619,20 @@
         return Number.isFinite(n) ? n : 0;
       }
 
+      function isSubtracted(id) {
+        return SUBTRACTED_FIELDS.indexOf(id) !== -1;
+      }
+
+      function parseAmount(id) {
+        const n = parseMoney(els[id].value);
+        return isSubtracted(id) ? Math.abs(n) : n;
+      }
+
+      function formatDisplayAmount(id) {
+        const formatted = formatMoney(parseAmount(id));
+        return isSubtracted(id) ? "-" + formatted : formatted;
+      }
+
       function isFilled(el) {
         return el && String(el.value).trim() !== "";
       }
@@ -570,24 +654,39 @@
         return (neg ? "-" : "") + s;
       }
 
+      function sanitizeField(id, value) {
+        let s = sanitizeInput(value);
+        if (isSubtracted(id) && s.charAt(0) === "-") s = s.slice(1);
+        return s;
+      }
+
       function updatePrintDate() {
         const text = formatDisplayDate(els.date.value);
         const display = document.getElementById("dateDisplay");
         if (display) display.textContent = text;
       }
 
+      function syncSignedPrefixes() {
+        SUBTRACTED_FIELDS.forEach((id) => {
+          const field = els[id] && els[id].closest(".field");
+          if (field) field.classList.toggle("is-filled", isFilled(els[id]));
+        });
+      }
+
       function syncPrintValues() {
         document.querySelectorAll(".print-value").forEach((node) => {
-          const el = els[node.dataset.for];
-          node.textContent = isFilled(el) ? formatMoney(parseMoney(el.value)) : "";
+          const id = node.dataset.for;
+          const el = els[id];
+          node.textContent = isFilled(el) ? formatDisplayAmount(id) : "";
         });
+        syncSignedPrefixes();
       }
 
       function recalc() {
         const anyNetSource = isFilled(els.grabTotal) || isFilled(els.commission) || isFilled(els.marketing);
         if (!grabNetManual) {
           if (anyNetSource) {
-            const net = parseMoney(els.grabTotal.value) - parseMoney(els.commission.value) - parseMoney(els.marketing.value);
+            const net = parseMoney(els.grabTotal.value) - parseAmount("commission") - parseAmount("marketing");
             els.grabNet.value = formatMoney(net);
           } else {
             els.grabNet.value = "";
@@ -595,7 +694,7 @@
         }
 
         const anyExpense = EXPENSE_FIELDS.some((id) => isFilled(els[id]));
-        const expensesTotal = EXPENSE_FIELDS.reduce((sum, id) => sum + parseMoney(els[id].value), 0);
+        const expensesTotal = EXPENSE_FIELDS.reduce((sum, id) => sum + parseAmount(id), 0);
         const anyGrandSource = anyNetSource || isFilled(els.grabNet) || isFilled(els.qr) || isFilled(els.cash) || anyExpense;
         if (!grandTotalManual) {
           if (anyGrandSource) {
@@ -605,6 +704,7 @@
             els.grandTotal.value = "";
           }
         }
+        syncSignedPrefixes();
       }
 
       function collect() {
@@ -617,7 +717,11 @@
 
       function applyRow(row) {
         row = migrateDay(row ? Object.assign({}, row) : row);
-        FIELDS.forEach((id) => { els[id].value = row && row[id] != null ? row[id] : ""; });
+        FIELDS.forEach((id) => {
+          let v = row && row[id] != null ? row[id] : "";
+          if (v !== "" && isSubtracted(id)) v = formatMoney(Math.abs(parseMoney(v)));
+          els[id].value = v;
+        });
         grabNetManual = !!(row && row.grabNetManual);
         grandTotalManual = !!(row && row.grandTotalManual);
         recalc();
@@ -648,6 +752,7 @@
         grandTotalManual = false;
         FIELDS.forEach((id) => { els[id].value = ""; });
         updatePrintDate();
+        syncPrintValues();
       }
 
       els.date.addEventListener("change", function () {
@@ -660,7 +765,7 @@
 
       ["grabTotal", "commission", "marketing"].forEach((id) => {
         els[id].addEventListener("input", function () {
-          this.value = sanitizeInput(this.value);
+          this.value = sanitizeField(id, this.value);
           grabNetManual = false;
           grandTotalManual = false;
           recalc();
@@ -670,7 +775,7 @@
 
       ["qr", "cash", "expense1", "expense2", "expense3", "expense4", "expense5"].forEach((id) => {
         els[id].addEventListener("input", function () {
-          this.value = sanitizeInput(this.value);
+          this.value = sanitizeField(id, this.value);
           grandTotalManual = false;
           recalc();
           saveCurrent();
@@ -678,7 +783,7 @@
       });
 
       els.grabNet.addEventListener("input", function () {
-        this.value = sanitizeInput(this.value);
+        this.value = sanitizeField("grabNet", this.value);
         grabNetManual = true;
         grandTotalManual = false;
         recalc();
@@ -686,19 +791,23 @@
       });
 
       els.grandTotal.addEventListener("input", function () {
-        this.value = sanitizeInput(this.value);
+        this.value = sanitizeField("grandTotal", this.value);
         grandTotalManual = true;
         saveCurrent();
       });
 
       FIELDS.forEach((id) => {
         els[id].addEventListener("blur", function () {
-          if (isFilled(this)) this.value = formatMoney(parseMoney(this.value));
+          if (isFilled(this)) {
+            const n = parseMoney(this.value);
+            this.value = formatMoney(isSubtracted(id) ? Math.abs(n) : n);
+          }
+          syncSignedPrefixes();
         });
       });
 
       function fieldPrintValue(id) {
-        return isFilled(els[id]) ? formatMoney(parseMoney(els[id].value)) : "";
+        return isFilled(els[id]) ? formatDisplayAmount(id) : "";
       }
 
       function sendToRawBT(bytes) {

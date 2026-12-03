@@ -40,9 +40,23 @@
   }
 
   // Print modes via ESC ! n (most widely supported size/bold command)
+  // Regular rows use double height only; Grab Net / QR / Cash Sales add bold
+  // so they stand out. Double width is reserved for the title and grand total
+  // (it would halve the 40-character width).
   var MODE_NORMAL = 0x00;
-  var MODE_ROW = 0x18;    // bold + double height (same 48-char width, taller text)
-  var MODE_TITLE = 0x38;  // bold + double height + double width (24 chars)
+  var MODE_ROW = 0x10;       // double height (regular weight, same 40-char width)
+  var MODE_EMPHASIS = 0x18;  // bold + double height (Grab Net, QR, Cash Sales)
+  var MODE_TITLE = 0x38;     // bold + double height + double width (24 chars)
+
+  // Prefix a filled amount with "-" without double-negating. Blank stays blank
+  // so formatRow still uses BLANK (underline, no minus).
+  function negativeAmount(value) {
+    var val = value == null ? "" : String(value).trim();
+    if (!val || /^_+$/.test(val)) return "";
+    val = val.replace(/^-+/, "");
+    if (!val) return "";
+    return "-" + val;
+  }
 
   function mode(out, n) { pushBytes(out, [ESC, 0x21, n]); }
   function feed(out, n) { pushBytes(out, [ESC, 0x64, n]); } // ESC d n
@@ -70,22 +84,24 @@
     pushLine(out, new Array(WIDTH + 1).join("="));
     feed(out, 1);
 
+    // [label, value, subtracted (show minus), emphasis (bold)]
     var rows = [
-      ["GRAB TOTAL SALES", data.grabTotal],
-      ["COMMISSION", data.commission],
-      ["MARKETING", data.marketing],
-      ["GRAB NET TOTAL", data.grabNet],
-      ["QR", data.qr],
-      ["CASH SALES", data.cash],
-      ["EXPENSE 1", data.expense1],
-      ["EXPENSE 2", data.expense2],
-      ["EXPENSE 3", data.expense3],
-      ["EXPENSE 4", data.expense4],
-      ["EXPENSE 5", data.expense5]
+      ["GRAB TOTAL SALES", data.grabTotal, false, false],
+      ["COMMISSION", data.commission, true, false],
+      ["MARKETING", data.marketing, true, false],
+      ["GRAB NET TOTAL", data.grabNet, false, true],
+      ["QR", data.qr, false, true],
+      ["CASH SALES", data.cash, false, true],
+      ["EXPENSE 1", data.expense1, true, false],
+      ["EXPENSE 2", data.expense2, true, false],
+      ["EXPENSE 3", data.expense3, true, false],
+      ["EXPENSE 4", data.expense4, true, false],
+      ["EXPENSE 5", data.expense5, true, false]
     ];
     for (var r = 0; r < rows.length; r++) {
-      mode(out, MODE_ROW);
-      pushLine(out, formatRow(rows[r][0], rows[r][1]));
+      var value = rows[r][2] ? negativeAmount(rows[r][1]) : rows[r][1];
+      mode(out, rows[r][3] ? MODE_EMPHASIS : MODE_ROW);
+      pushLine(out, formatRow(rows[r][0], value));
       mode(out, MODE_NORMAL);
       feed(out, 1);
     }
@@ -157,6 +173,9 @@
   var api = {
     WIDTH: WIDTH,
     BLANK: BLANK,
+    MODE_ROW: MODE_ROW,
+    MODE_EMPHASIS: MODE_EMPHASIS,
+    negativeAmount: negativeAmount,
     formatRow: formatRow,
     buildSalesSummaryEscPos: buildSalesSummaryEscPos,
     bytesToBase64: bytesToBase64,
