@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Sales Summary">
   <title>Daily Sales Summary — Rio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=swap">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -30,7 +33,7 @@
       padding: 0;
       background: var(--screen-bg);
       color: var(--ink);
-      font-family: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", Arial, Helvetica, sans-serif;
       color-scheme: light;
     }
 
@@ -62,9 +65,25 @@
       margin: 0 0 22px;
       text-align: center;
       font-size: 26px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1.15;
+      text-transform: none;
+    }
+
+    h1 .ko {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 .en {
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
     }
 
@@ -98,43 +117,35 @@
       font-weight: 800;
     }
 
-    .field.signed {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .field.signed .minus {
-      display: none;
-      flex: 0 0 auto;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.2;
-      padding: 8px 0 6px;
-      border-bottom: 2px solid transparent;
-      min-height: 52px;
-      box-sizing: border-box;
-    }
-
-    .field.signed.is-filled .minus {
-      display: block;
-    }
-
-    .field.signed input.underline {
-      flex: 1 1 auto;
-      width: auto;
-      min-width: 0;
-    }
-
     label {
       flex: 0 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
       font-weight: 700;
       font-size: 17px;
       letter-spacing: 0.01em;
-      text-transform: uppercase;
+      text-transform: none;
       line-height: 1.2;
       padding-bottom: 8px;
       white-space: nowrap;
+    }
+
+    label .ko {
+      font-size: 15px;
+      font-weight: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+      line-height: 1.2;
+    }
+
+    label .en {
+      font-size: 15px;
+      font-weight: inherit;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      line-height: 1.2;
     }
 
     .field {
@@ -401,8 +412,12 @@
         margin-bottom: 0;
       }
 
-      .field.signed .minus {
-        display: none !important;
+      h1 .ko { font-size: 13pt; }
+      h1 .en { font-size: 11pt; margin-top: 1mm; }
+
+      label .ko,
+      label .en {
+        font-size: 9pt;
       }
 
       .row:not(.emphasis):not(.grand) label,
@@ -423,10 +438,10 @@
 <body>
   <div class="app">
     <form class="sheet" id="sheet" autocomplete="off" onsubmit="return false;">
-      <h1>Daily Sales Summary</h1>
+      <h1><span class="ko" lang="ko">일일 매출 요약</span><span class="en">Daily Sales Summary</span></h1>
 
       <div class="row">
-        <label for="date">Date :</label>
+        <label for="date"><span class="ko" lang="ko">날짜</span><span class="en">Date :</span></label>
         <div class="field date-field">
           <div class="date-display" id="dateDisplay"></div>
           <input id="date" name="date" type="date" required aria-label="Date">
@@ -436,7 +451,7 @@
       <hr class="rule">
 
       <div class="row">
-        <label for="grabTotal">Grab Total Sales :</label>
+        <label for="grabTotal"><span class="ko" lang="ko">그랩 총매출</span><span class="en">Grab Total Sales :</span></label>
         <div class="field">
           <input class="underline" id="grabTotal" name="grabTotal" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="grabTotal"></div>
@@ -444,25 +459,23 @@
       </div>
 
       <div class="row">
-        <label for="commission">Commission :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="commission"><span class="ko" lang="ko">수수료</span><span class="en">Commission :</span></label>
+        <div class="field">
           <input class="underline" id="commission" name="commission" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="commission"></div>
         </div>
       </div>
 
       <div class="row">
-        <label for="marketing">Marketing :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="marketing"><span class="ko" lang="ko">마케팅</span><span class="en">Marketing :</span></label>
+        <div class="field">
           <input class="underline" id="marketing" name="marketing" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="marketing"></div>
         </div>
       </div>
 
       <div class="row gap-md emphasis">
-        <label for="grabNet">Grab Net Total :</label>
+        <label for="grabNet"><span class="ko" lang="ko">그랩 순매출</span><span class="en">Grab Net Total :</span></label>
         <div class="field">
           <input class="underline" id="grabNet" name="grabNet" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="grabNet"></div>
@@ -470,7 +483,7 @@
       </div>
 
       <div class="row gap-md emphasis">
-        <label for="qr">QR :</label>
+        <label for="qr"><span class="ko" lang="ko">QR</span><span class="en">QR :</span></label>
         <div class="field">
           <input class="underline" id="qr" name="qr" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="qr"></div>
@@ -478,7 +491,7 @@
       </div>
 
       <div class="row gap-md emphasis">
-        <label for="cash">Cash Sales :</label>
+        <label for="cash"><span class="ko" lang="ko">현금 매출</span><span class="en">Cash Sales :</span></label>
         <div class="field">
           <input class="underline" id="cash" name="cash" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="cash"></div>
@@ -486,52 +499,47 @@
       </div>
 
       <div class="row gap-md">
-        <label for="expense1">Expense 1 :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="expense1"><span class="ko" lang="ko">지출 1</span><span class="en">Expense 1 :</span></label>
+        <div class="field">
           <input class="underline" id="expense1" name="expense1" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense1"></div>
         </div>
       </div>
 
       <div class="row">
-        <label for="expense2">Expense 2 :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="expense2"><span class="ko" lang="ko">지출 2</span><span class="en">Expense 2 :</span></label>
+        <div class="field">
           <input class="underline" id="expense2" name="expense2" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense2"></div>
         </div>
       </div>
 
       <div class="row">
-        <label for="expense3">Expense 3 :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="expense3"><span class="ko" lang="ko">지출 3</span><span class="en">Expense 3 :</span></label>
+        <div class="field">
           <input class="underline" id="expense3" name="expense3" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense3"></div>
         </div>
       </div>
 
       <div class="row">
-        <label for="expense4">Expense 4 :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="expense4"><span class="ko" lang="ko">지출 4</span><span class="en">Expense 4 :</span></label>
+        <div class="field">
           <input class="underline" id="expense4" name="expense4" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense4"></div>
         </div>
       </div>
 
       <div class="row">
-        <label for="expense5">Expense 5 :</label>
-        <div class="field signed">
-          <span class="minus" aria-hidden="true">-</span>
+        <label for="expense5"><span class="ko" lang="ko">지출 5</span><span class="en">Expense 5 :</span></label>
+        <div class="field">
           <input class="underline" id="expense5" name="expense5" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
           <div class="print-value" data-for="expense5"></div>
         </div>
       </div>
 
       <div class="row gap-lg grand">
-        <label for="grandTotal">Grand Total :</label>
+        <label for="grandTotal"><span class="ko" lang="ko">총합계</span><span class="en">Grand Total :</span></label>
         <div class="field">
           <input class="underline double" id="grandTotal" name="grandTotal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
           <div class="print-value double" data-for="grandTotal"></div>
@@ -546,12 +554,12 @@
       <button type="button" id="installBtn" hidden>Add to Home Screen</button>
     </div>
     <p class="hint no-print" id="hint">
-      Entries for today are saved on this tablet. Tap <strong>Print (RawBT)</strong> to send a text receipt to the thermal printer.
+      Entries for today are saved on this tablet. Tap <strong>Print (RawBT)</strong> to send a bilingual receipt to the thermal printer.
       If Android asks, open with RawBT. Use Print (browser) only as a fallback.
     </p>
   </div>
 
-  <script src="./receipt-escpos.js?v=7"></script>
+  <script src="./receipt-escpos.js?v=8"></script>
   <script>
     (function () {
       const STORAGE_KEY = "rio-sales-summary-v1";
@@ -634,7 +642,9 @@
       }
 
       function isFilled(el) {
-        return el && String(el.value).trim() !== "";
+        if (!el) return false;
+        // A lone minus / punctuation is not a value.
+        return String(el.value).replace(/[,.\-\s]/g, "") !== "";
       }
 
       function formatMoney(n) {
@@ -666,10 +676,19 @@
         if (display) display.textContent = text;
       }
 
-      function syncSignedPrefixes() {
-        SUBTRACTED_FIELDS.forEach((id) => {
-          const field = els[id] && els[id].closest(".field");
-          if (field) field.classList.toggle("is-filled", isFilled(els[id]));
+      function formatFieldValue(id) {
+        if (!isFilled(els[id])) {
+          els[id].value = "";
+          return;
+        }
+        els[id].value = formatDisplayAmount(id);
+      }
+
+      function formatAllFields() {
+        FIELDS.forEach((id) => {
+          if (!isFilled(els[id])) return;
+          if (isSubtracted(id)) els[id].value = formatDisplayAmount(id);
+          else els[id].value = formatMoney(parseMoney(els[id].value));
         });
       }
 
@@ -679,7 +698,6 @@
           const el = els[id];
           node.textContent = isFilled(el) ? formatDisplayAmount(id) : "";
         });
-        syncSignedPrefixes();
       }
 
       function recalc() {
@@ -704,7 +722,6 @@
             els.grandTotal.value = "";
           }
         }
-        syncSignedPrefixes();
       }
 
       function collect() {
@@ -718,13 +735,12 @@
       function applyRow(row) {
         row = migrateDay(row ? Object.assign({}, row) : row);
         FIELDS.forEach((id) => {
-          let v = row && row[id] != null ? row[id] : "";
-          if (v !== "" && isSubtracted(id)) v = formatMoney(Math.abs(parseMoney(v)));
-          els[id].value = v;
+          els[id].value = row && row[id] != null ? row[id] : "";
         });
         grabNetManual = !!(row && row.grabNetManual);
         grandTotalManual = !!(row && row.grandTotalManual);
         recalc();
+        formatAllFields();
         updatePrintDate();
         syncPrintValues();
       }
@@ -798,11 +814,7 @@
 
       FIELDS.forEach((id) => {
         els[id].addEventListener("blur", function () {
-          if (isFilled(this)) {
-            const n = parseMoney(this.value);
-            this.value = formatMoney(isSubtracted(id) ? Math.abs(n) : n);
-          }
-          syncSignedPrefixes();
+          formatFieldValue(id);
         });
       });
 
@@ -832,16 +844,8 @@
         window.location.href = url;
       }
 
-      document.getElementById("rawbtBtn").addEventListener("click", function () {
-        updatePrintDate();
-        syncPrintValues();
-        saveCurrent();
-        var receipt = window.RioReceipt;
-        if (!receipt) {
-          alert("Print helper failed to load. Close the app and open it again, then retry.");
-          return;
-        }
-        var bytes = receipt.buildSalesSummaryEscPos({
+      function slipData() {
+        return {
           date: formatDisplayDate(els.date.value || todayISO()),
           grabTotal: fieldPrintValue("grabTotal"),
           commission: fieldPrintValue("commission"),
@@ -855,8 +859,31 @@
           expense4: fieldPrintValue("expense4"),
           expense5: fieldPrintValue("expense5"),
           grandTotal: fieldPrintValue("grandTotal")
-        });
-        sendToRawBT(bytes);
+        };
+      }
+
+      document.getElementById("rawbtBtn").addEventListener("click", function () {
+        updatePrintDate();
+        syncPrintValues();
+        saveCurrent();
+        var receipt = window.RioReceipt;
+        if (!receipt) {
+          alert("Print helper failed to load. Close the app and open it again, then retry.");
+          return;
+        }
+        var data = slipData();
+        var btn = document.getElementById("rawbtBtn");
+        btn.disabled = true;
+        var done = function () { btn.disabled = false; };
+        var send = function (bytes) { sendToRawBT(bytes); done(); };
+        if (receipt.buildSalesSummaryRasterEscPos) {
+          receipt.buildSalesSummaryRasterEscPos(data).then(send).catch(function (err) {
+            console && console.warn && console.warn(err);
+            send(receipt.buildSalesSummaryEscPos(data));
+          });
+        } else {
+          send(receipt.buildSalesSummaryEscPos(data));
+        }
       });
 
       document.getElementById("printBtn").addEventListener("click", function () {
@@ -884,9 +911,7 @@
         grabNetManual = false;
         grandTotalManual = false;
         recalc();
-        FIELDS.forEach((id) => {
-          if (isFilled(els[id])) els[id].value = formatMoney(parseMoney(els[id].value));
-        });
+        formatAllFields();
         updatePrintDate();
         syncPrintValues();
       } else {
